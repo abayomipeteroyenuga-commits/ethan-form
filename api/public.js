@@ -1,0 +1,2 @@
+const {pool,send}=require("../lib/server");
+module.exports=async(req,res)=>{try{if(req.method!=="GET")return send(res,405,{error:"Method not allowed"});const q=await pool.query("SELECT id,title,description,slug,schema,settings FROM forms WHERE slug=$1 AND status='published'",[String(req.query.slug||"")]);return q.rows[0]?send(res,200,{form:q.rows[0]}):send(res,404,{error:"This form is unavailable"})}catch(e){console.error(e);return send(res,500,{error:"Could not load form"})}};

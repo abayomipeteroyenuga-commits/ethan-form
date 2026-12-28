@@ -1,0 +1,10 @@
+const {pool,send,requireUser}=require("../lib/server"),crypto=require("crypto");
+module.exports=async(req,res)=>{try{const u=await requireUser(req,res);if(!u)return;
+if(req.method==="GET"){const q=await pool.query("SELECT f.*,(SELECT COUNT(*)::int FROM form_submissions s WHERE s.form_id=f.id) responses FROM forms f WHERE owner_id=$1 ORDER BY updated_at DESC",[u.id]);return send(res,200,{forms:q.rows})}
+if(req.method==="POST"){const {id,title,description="",schema=[],settings={}}=req.body||{};if(!title||title.trim().length<2||!Array.isArray(schema))return send(res,400,{error:"Enter a form title and valid fields."});
+if(id){const q=await pool.query("UPDATE forms SET title=$3,description=$4,schema=$5,settings=$6,updated_at=NOW() WHERE id=$1 AND owner_id=$2 RETURNING *",[id,u.id,title.trim(),description,JSON.stringify(schema),JSON.stringify(settings)]);if(!q.rows[0])return send(res,404,{error:"Form not found"});return send(res,200,{form:q.rows[0]})}
+const slug=title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)+"-"+crypto.randomBytes(3).toString("hex");const q=await pool.query("INSERT INTO forms(owner_id,title,description,slug,schema,settings) VALUES($1,$2,$3,$4,$5,$6) RETURNING *",[u.id,title.trim(),description,slug,JSON.stringify(schema),JSON.stringify(settings)]);return send(res,201,{form:q.rows[0]})}
+if(req.method==="PATCH"){const {id,status}=req.body||{};if(!["draft","published","archived"].includes(status))return send(res,400,{error:"Invalid status"});const q=await pool.query("UPDATE forms SET status=$3,updated_at=NOW() WHERE id=$1 AND owner_id=$2 RETURNING *",[id,u.id,status]);return q.rows[0]?send(res,200,{form:q.rows[0]}):send(res,404,{error:"Form not found"})}
+if(req.method==="DELETE"){const q=await pool.query("DELETE FROM forms WHERE id=$1 AND owner_id=$2 RETURNING id",[req.query.id,u.id]);return send(res,q.rowCount?200:404,{ok:!!q.rowCount})}
+return send(res,405,{error:"Method not allowed"})
+}catch(e){console.error(e);return send(res,500,{error:"Could not process forms"})}};
