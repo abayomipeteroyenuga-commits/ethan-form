@@ -1,40 +1,16 @@
-# ETHAN FORM — application source
+# ETHAN FORM
+GitHub-ready backend/API source for https://form.ethandigitals.org.
 
-GitHub-ready starter for ETHAN FORM.
+Stack: Vercel Node.js Functions + PostgreSQL (Neon-compatible).
 
-**Live domain:** https://form.ethandigitals.org  
-**Stack:** Vercel Serverless Functions, Node.js, PostgreSQL / Neon.
-
-## Included
-- Creator registration, login and logout
-- Form CRUD and draft/published status
-- Public form definition and public submission endpoints
-- Required-field validation and basic per-IP submission rate limiting
-- Owner-only response retrieval endpoint
-- PostgreSQL schema
+Includes creator register/login/logout, form create/update/publish/archive, public form lookup and submission (no respondent account or email verification), owner-only response listing, and a PostgreSQL schema.
 
 ## Deploy
-1. Create a GitHub repository named `ethan-form`.
-2. Extract this ZIP and upload the files/folders inside it to the repository root. Do not upload the ZIP itself.
-3. Import the repository into Vercel. Framework: Other; build command blank; output directory `.`.
-4. Add Vercel environment variable `DATABASE_URL` with your Neon PostgreSQL connection string. Optionally set `DATABASE_SSL=true`.
-5. Run `database/schema.sql` once in the Neon SQL editor.
-6. Deploy, then test creator registration/login, form creation, publish, public response submission and response retrieval.
+1. Set Vercel project root to repository root; framework Other; build command blank; output directory `.`.
+2. Set `DATABASE_URL` to the Neon PostgreSQL connection string (keep secret). Optional `DATABASE_SSL=true`.
+3. Run `database/schema.sql` once in Neon SQL Editor.
+4. Deploy and test registration, form publishing and respondent submission.
 
-## Environment
-- `DATABASE_URL` — private PostgreSQL connection string.
-- `DATABASE_SSL` — defaults to SSL enabled. Set `false` only for a trusted local database.
+API routes: `/api/auth`, `/api/forms`, `/api/public?slug=...`, `/api/submit`, `/api/submissions?form=...`.
 
-Never commit `.env`, passwords, database URLs or private keys.
-
-## API
-- `GET/POST /api/auth`
-- `GET/POST/PATCH/DELETE /api/forms`
-- `GET /api/public?slug=FORM_SLUG`
-- `POST /api/submit`
-- `GET /api/submissions?form=FORM_ID`
-
-Respondents do not need accounts, login or email verification.
-
-## Scope note
-This is a clean, GitHub-ready backend source reconstruction of the Ethan Form application, prepared as a separate source package. It includes the API and database layer. The full visual form-builder interface from the live deployment is not reproduced in this package; connect a frontend to these endpoints or ask for the UI source to be added. Before real production use, perform end-to-end and security testing.
+This backend source package does not include the original full visual builder UI. End-to-end and security testing are required before production use.
